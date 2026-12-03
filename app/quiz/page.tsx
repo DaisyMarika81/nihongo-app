@@ -86,6 +86,31 @@ function generateImportQuestions(items: ImportItem[], count: number): Question[]
   });
 }
 
+/** Bỏ phần nghĩa tiếng Việt trong ngoặc cuối: "はる (Căng ra)" -> "はる" */
+function stripMeaning(text: string): string {
+  const stripped = text.replace(/\s*[（(][^()（）]*[)）]\s*$/, '').trim();
+  return stripped || text;
+}
+
+const SHOW_VI_KEY = 'quiz-show-vi-meaning';
+
+function MeaningToggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={value}
+      onClick={() => onChange(!value)}
+      className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors"
+    >
+      <span>Nghĩa TV</span>
+      <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${value ? 'bg-emerald-500' : 'bg-gray-300'}`}>
+        <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${value ? 'translate-x-4' : 'translate-x-0.5'}`} />
+      </span>
+    </button>
+  );
+}
+
 /** Merge selected sets, dedupe by kanji (first wins) */
 function mergeQuizItems(sets: QuizSet[], selectedIds: string[]): ImportItem[] {
   const merged: ImportItem[] = [];
@@ -133,6 +158,13 @@ function QuizPage() {
   const [editSetName, setEditSetName] = useState('');
   const [editSaveStatus, setEditSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [setSearch, setSetSearch] = useState('');
+  const [showViMeaning, setShowViMeaningState] = useState(() =>
+    typeof window === 'undefined' ? true : localStorage.getItem(SHOW_VI_KEY) !== '0'
+  );
+  function setShowViMeaning(v: boolean) {
+    setShowViMeaningState(v);
+    try { localStorage.setItem(SHOW_VI_KEY, v ? '1' : '0'); } catch {}
+  }
 
   function extractLevel(name: string): string | null {
     const match = name.match(/-+\s*(N[1-5])\s*$/i);
@@ -687,7 +719,7 @@ function QuizPage() {
 
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 pb-24">
-        <div className="w-full max-w-lg flex justify-start">
+        <div className="w-full max-w-lg flex justify-between items-center">
           <button
             type="button"
             onClick={() => {
@@ -699,6 +731,7 @@ function QuizPage() {
           >
             ← Quay lại
           </button>
+          <MeaningToggle value={showViMeaning} onChange={setShowViMeaning} />
         </div>
         {/* Progress bar */}
         <div className="w-full max-w-lg">
@@ -715,7 +748,7 @@ function QuizPage() {
         {/* Question */}
         <div className="flex flex-col items-center gap-6 w-full max-w-lg">
           <div className="text-4xl font-bold text-gray-800 min-h-[3rem] flex items-center">{q.question}</div>
-          <div className="grid grid-cols-2 gap-3 w-full">
+          <div className={`grid gap-3 w-full ${q.options.some((o) => String(o).length > 12) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'}`}>
             {q.options.map((opt, i) => {
               const isSelected = selectedAnswers[current] === i;
               return (
@@ -732,7 +765,7 @@ function QuizPage() {
                       : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-emerald-300 hover:bg-emerald-50'
                   }`}
                 >
-                  {opt}
+                  {showViMeaning ? opt : stripMeaning(opt)}
                 </button>
               );
             })}
@@ -747,7 +780,7 @@ function QuizPage() {
               <button
                 key={i}
                 onClick={() => setCurrent(i)}
-                className={`w-6 h-6 rounded-full text-[10px] font-bold transition-all ${
+                className={`w-7 h-7 md:w-6 md:h-6 rounded-full text-[10px] font-bold transition-all ${
                   i === current
                     ? 'bg-emerald-500 text-white scale-110'
                     : selectedAnswers[i] !== -1
@@ -873,7 +906,7 @@ function QuizPage() {
 
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 pb-24">
-        <div className="w-full max-w-lg flex justify-start">
+        <div className="w-full max-w-lg flex justify-between items-center">
           <button
             type="button"
             onClick={() => {
@@ -885,6 +918,7 @@ function QuizPage() {
           >
             ← Quay lại
           </button>
+          <MeaningToggle value={showViMeaning} onChange={setShowViMeaning} />
         </div>
         <div className="w-full max-w-lg flex justify-between text-gray-500 text-sm">
           <span className="font-medium">📥 Import</span>
@@ -896,7 +930,7 @@ function QuizPage() {
         </div>
         <div className="flex flex-col items-center gap-6 w-full max-w-lg">
           <div className="text-4xl font-bold text-gray-800 min-h-[3rem] flex items-center">{q.question}</div>
-          <div className="grid grid-cols-2 gap-3 w-full">
+          <div className={`grid gap-3 w-full ${q.options.some((o) => String(o).length > 12) ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'}`}>
             {q.options.map((opt, i) => {
               let cls = 'bg-white border-2 border-gray-200 text-gray-700 hover:border-emerald-300 hover:bg-emerald-50';
               if (hasAnswered) {
@@ -910,7 +944,7 @@ function QuizPage() {
                   setSelectedAnswers(next);
                 }}
                   className={`font-semibold py-4 px-4 rounded-xl transition-all text-sm shadow-sm disabled:cursor-default ${cls}`}>
-                  {opt}
+                  {showViMeaning || hasAnswered ? opt : stripMeaning(opt)}
                 </button>
               );
             })}
