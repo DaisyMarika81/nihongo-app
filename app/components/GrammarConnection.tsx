@@ -17,10 +17,10 @@ export default function GrammarConnection({
   if (!connections || connections.length === 0) return null;
 
   return (
-    <div style={{ background: '#F8F7FF', border: '1px solid #DDD6FE' }} className="rounded-xl p-5">
+    <div style={{ background: 'var(--tint-indigo)', border: '1px solid var(--line-indigo)' }} className="rounded-xl p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="text-[12px] font-bold text-indigo-600 tracking-wider">CẤU TRÚC</div>
-        {index !== undefined && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: '#F3F0FF', color: '#4F46E5' }}>#{index}</span>}
+        {index !== undefined && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'var(--tint-indigo-strong)', color: 'var(--ink-indigo)' }}>#{index}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex flex-col gap-1.5">

@@ -10,11 +10,12 @@ const features = [
   { href: '/quiz', icon: '✍️', title: 'Quiz', desc: 'Trắc nghiệm kiến thức' },
   { href: '/import-flashcards', icon: '📥', title: 'Import flashcard', desc: 'Thêm Kanji và từ vựng bằng JSON' },
   { href: '/n3-flashcard', icon: '🈁', title: 'Luyện N3 flashcard', desc: 'Ôn riêng các thẻ đã import' },
+  { href: '/n3-grammar', icon: '📐', title: 'Tổng hợp ngữ pháp N3', desc: 'Import & sửa ngữ pháp N3 bằng JSON' },
 ];
 
 export default function MorePage() {
   return (
-    <main className="min-h-screen p-4 pb-24 max-w-md mx-auto space-y-5">
+    <div className="min-h-screen p-4 pb-24 max-w-md mx-auto space-y-5">
       <div className="flex items-center gap-3 mb-2">
         <Link href="/" className="text-gray-400 hover:text-gray-600 text-sm">← Quay lại</Link>
       </div>
@@ -31,6 +32,6 @@ export default function MorePage() {
           </Link>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

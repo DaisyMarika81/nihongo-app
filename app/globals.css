@@ -6,6 +6,20 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Theme tokens for inline-styled reference boxes (grammar / conjugation pages) */
+:root {
+  --ink: #333333; --ink-soft: #4B5563;
+  --ink-amber: #92400E; --ink-indigo: #4F46E5; --ink-violet: #7C3AED;
+  --tint-indigo: #F8F7FF; --tint-indigo-strong: #F3F0FF; --line-indigo: #EDE9FE;
+  --tint-orange: #FFF7ED; --tint-amber: #FEF3C7; --tint-red: #FEF2F2; --line-red: #FECACA; --tint-green: #F0FDF4;
+}
+[data-theme="dark"] {
+  --ink: #E5E7EB; --ink-soft: #CBD5E1;
+  --ink-amber: #FCD34D; --ink-indigo: #A5B4FC; --ink-violet: #C4B5FD;
+  --tint-indigo: rgba(108,99,255,0.08); --tint-indigo-strong: rgba(108,99,255,0.16); --line-indigo: rgba(108,99,255,0.25);
+  --tint-orange: rgba(249,115,22,0.08); --tint-amber: rgba(245,158,11,0.16); --tint-red: rgba(239,68,68,0.08); --line-red: rgba(239,68,68,0.3); --tint-green: rgba(34,197,94,0.08);
+}
+
 * {
   -webkit-tap-highlight-color: transparent;
 }
@@ -32,6 +46,9 @@ body {
   background: linear-gradient(135deg, #fff1f2 0%, #ffffff 50%, #f0f9ff 100%);
   color: #374151;
 }
+
+/* Light mode: gray-400 (#9CA3AF, 2.6:1 on white) is used for most secondary text and was too faint */
+[data-theme="light"] .text-gray-400 { color: #737985; }
 
 [data-theme="dark"] body {
   background: #0B1120;
@@ -85,6 +102,60 @@ body {
 /* Dark mode - buttons */
 [data-theme="dark"] .bg-gray-300 { background-color: #374151; }
 [data-theme="dark"] .text-gray-700 { color: #F8FAFC; }
+
+/* Dark mode - light tints that had no override (white text on pale bg was unreadable) */
+[data-theme="dark"] .bg-emerald-50 { background-color: rgba(34,197,94,0.08); }
+[data-theme="dark"] .bg-red-50 { background-color: rgba(239,68,68,0.08); }
+[data-theme="dark"] .bg-orange-50 { background-color: rgba(249,115,22,0.08); }
+[data-theme="dark"] .bg-sky-50 { background-color: rgba(14,165,233,0.08); }
+[data-theme="dark"] .bg-amber-100 { background-color: rgba(245,158,11,0.14); }
+[data-theme="dark"] .bg-amber-200 { background-color: rgba(245,158,11,0.2); }
+[data-theme="dark"] .bg-sky-100 { background-color: rgba(14,165,233,0.12); }
+[data-theme="dark"] .bg-blue-100 { background-color: rgba(59,130,246,0.12); }
+[data-theme="dark"] .bg-green-100 { background-color: rgba(34,197,94,0.1); }
+[data-theme="dark"] .bg-purple-100 { background-color: rgba(168,85,247,0.12); }
+
+/* Dark mode - translucent white / gray panels */
+[data-theme="dark"] .bg-white\/80,
+[data-theme="dark"] .bg-white\/90,
+[data-theme="dark"] .bg-white\/95 { background-color: rgba(17,24,39,0.9); }
+[data-theme="dark"] .bg-gray-50\/50 { background-color: rgba(31,41,55,0.5); }
+[data-theme="dark"] .bg-gray-200\/60 { background-color: rgba(55,65,81,0.6); }
+
+/* Dark mode - hover backgrounds */
+[data-theme="dark"] .hover\:bg-gray-50:hover,
+[data-theme="dark"] .hover\:bg-gray-100:hover { background-color: #1F2937; }
+[data-theme="dark"] .hover\:bg-gray-200:hover { background-color: #374151; }
+[data-theme="dark"] .hover\:bg-indigo-50:hover,
+[data-theme="dark"] .hover\:bg-indigo-100:hover { background-color: rgba(108,99,255,0.12); }
+[data-theme="dark"] .hover\:bg-indigo-200:hover { background-color: rgba(108,99,255,0.2); }
+[data-theme="dark"] .hover\:bg-emerald-50:hover { background-color: rgba(34,197,94,0.1); }
+[data-theme="dark"] .hover\:bg-red-50:hover,
+[data-theme="dark"] .hover\:bg-red-100:hover { background-color: rgba(239,68,68,0.12); }
+[data-theme="dark"] .hover\:bg-amber-100:hover,
+[data-theme="dark"] .hover\:bg-amber-200:hover { background-color: rgba(245,158,11,0.18); }
+
+/* Dark mode - dark tint text (too dim on dark bg) */
+[data-theme="dark"] .text-emerald-700,
+[data-theme="dark"] .text-emerald-800,
+[data-theme="dark"] .text-green-700 { color: #4ADE80; }
+[data-theme="dark"] .text-red-700 { color: #FCA5A5; }
+[data-theme="dark"] .text-amber-700,
+[data-theme="dark"] .text-amber-800,
+[data-theme="dark"] .text-amber-900 { color: #FCD34D; }
+[data-theme="dark"] .text-indigo-700,
+[data-theme="dark"] .text-indigo-900,
+[data-theme="dark"] .hover\:text-indigo-700:hover { color: #A5B4FC; }
+[data-theme="dark"] .text-violet-700 { color: #C4B5FD; }
+[data-theme="dark"] .text-sky-700,
+[data-theme="dark"] .text-blue-700 { color: #7DD3FC; }
+
+/* Dark mode - pale tint borders */
+[data-theme="dark"] .border-emerald-200,
+[data-theme="dark"] .border-green-200 { border-color: rgba(34,197,94,0.3); }
+[data-theme="dark"] .border-red-200 { border-color: rgba(239,68,68,0.3); }
+[data-theme="dark"] .border-amber-200 { border-color: rgba(245,158,11,0.3); }
+[data-theme="dark"] .border-indigo-200 { border-color: rgba(108,99,255,0.3); }
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
@@ -497,6 +568,27 @@ ul[data-type="taskList"] li[data-checked="true"] > div > p {
 [data-theme="dark"] .note-toolbar-btn.active { background: rgba(108, 99, 255, 0.2); color: #a5b4fc; }
 [data-theme="dark"] .note-toolbar-btn[data-tooltip]::after { background: #374151; }
 [data-theme="dark"] .note-footer { border-top-color: rgba(255, 255, 255, 0.06); color: #64748b; }
+
+/* ===== Mobile-only tweaks (<768px). Desktop (>=768px) is untouched. ===== */
+@media (max-width: 767px) {
+  /* 100vh includes the browser URL bar on phones -> use dynamic viewport height */
+  .min-h-screen { min-height: 100vh; min-height: 100dvh; }
+
+  /* No 300ms double-tap-zoom delay on taps (pinch zoom still works) */
+  a, button { touch-action: manipulation; }
+
+  /* iOS Safari zooms the page on focus when input font-size < 16px */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select { font-size: 16px !important; }
+
+  /* Tiny arbitrary text sizes are hard to read on a phone */
+  .text-\[9px\]  { font-size: 11px; }
+  .text-\[10px\] { font-size: 12px; }
+  .text-\[11px\] { font-size: 12.5px; }
+  .text-\[12px\] { font-size: 13px; }
+}
+
 
 /* ===== Print Styles (PDF Export) ===== */
 @media print {

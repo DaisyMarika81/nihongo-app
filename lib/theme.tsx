@@ -6,12 +6,12 @@ type Theme = 'light' | 'dark';
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({ theme: 'light', toggle: () => {} });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light');
-
-  useEffect(() => {
-    const saved = localStorage.getItem('nihongo_theme') as Theme;
-    if (saved) setTheme(saved);
-  }, []);
+  // The inline script in app/layout.tsx already applied the saved theme to <html>
+  const [theme, setTheme] = useState<Theme>(() =>
+    typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark'
+      ? 'dark'
+      : 'light'
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);

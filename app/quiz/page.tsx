@@ -86,8 +86,13 @@ function generateImportQuestions(items: ImportItem[], count: number): Question[]
   });
 }
 
-/** Bỏ phần nghĩa tiếng Việt trong ngoặc cuối: "はる (Căng ra)" -> "はる" */
+/**
+ * Bỏ phần nghĩa tiếng Việt, giữ cách đọc tiếng Nhật ở đầu:
+ * "はる (Căng ra)" -> "はる", "うごく chuyển động (tự đt)" -> "うごく"
+ */
 function stripMeaning(text: string): string {
+  const jp = text.match(/^[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー〜～・々\s]+/u)?.[0].trim();
+  if (jp && jp.length < text.trim().length) return jp;
   const stripped = text.replace(/\s*[（(][^()（）]*[)）]\s*$/, '').trim();
   return stripped || text;
 }
@@ -104,7 +109,7 @@ function MeaningToggle({ value, onChange }: { value: boolean; onChange: (v: bool
       className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors"
     >
       <span>Nghĩa TV</span>
-      <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${value ? 'bg-emerald-500' : 'bg-gray-300'}`}>
+      <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${value ? 'bg-emerald-600' : 'bg-gray-300'}`}>
         <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${value ? 'translate-x-4' : 'translate-x-0.5'}`} />
       </span>
     </button>
@@ -265,6 +270,8 @@ function QuizPage() {
   }
 
   async function handleDeleteSet(id: string) {
+    const name = savedSets.find((s) => s.id === id)?.name ?? 'bộ quiz này';
+    if (!confirm(`Xóa "${name}"? Không khôi phục được.`)) return;
     await deleteQuizSet(id).catch(() => {});
     setSavedSets((prev) => prev.filter((s) => s.id !== id));
     setSelectedSetIds((prev) => prev.filter((sid) => sid !== id));
@@ -374,7 +381,7 @@ function QuizPage() {
         <h1 className="text-4xl font-bold text-gray-800">⚡ Quiz</h1>
         <p className="text-gray-500">Chọn chế độ kiểm tra</p>
         <div className="flex gap-4 flex-wrap justify-center">
-          {([['Kana', 'from-pink-400 to-rose-500'], ['Kanji', 'from-indigo-400 to-purple-500'], ['Vocabulary', 'from-sky-400 to-blue-500'], ['Grammar', 'from-violet-400 to-purple-500'], ['Import', 'from-emerald-400 to-teal-500']] as [QuizMode, string][]).map(([m, color]) => (
+          {([['Kana', 'from-pink-400 to-rose-500'], ['Kanji', 'from-indigo-400 to-purple-500'], ['Vocabulary', 'from-sky-400 to-blue-500'], ['Grammar', 'from-violet-400 to-purple-500'], ['Import', 'from-emerald-600 to-teal-600']] as [QuizMode, string][]).map(([m, color]) => (
             <button
               key={m}
               onClick={() => {
@@ -457,7 +464,7 @@ function QuizPage() {
                       saveStatus === 'saved' ? 'bg-emerald-100 text-emerald-700' :
                       saveStatus === 'error' ? 'bg-red-100 text-red-600' :
                       !quizName.trim() ? 'bg-gray-100 text-gray-400 cursor-not-allowed' :
-                      'bg-emerald-500 text-white hover:bg-emerald-600'
+                      'bg-emerald-600 text-white hover:bg-emerald-700'
                     }`}
                   >
                     {saveStatus === 'saving' ? '...' : saveStatus === 'saved' ? '✓ Đã lưu' : saveStatus === 'error' ? '✗ Lỗi' : '💾 Lưu'}
@@ -539,8 +546,8 @@ function QuizPage() {
                         className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${isSelected ? 'border-emerald-400 bg-emerald-50' : 'border-gray-200 bg-white hover:border-gray-300'}`}
                         onClick={() => setSelectedSetIds((prev) => isSelected ? prev.filter((id) => id !== s.id) : [...prev, s.id])}
                       >
-                        {isAdmin && !filterLevel && !setSearch && <span className="text-gray-300 cursor-grab active:cursor-grabbing text-lg">⠿</span>}
-                        <div className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 ${isSelected ? 'bg-emerald-500' : 'border-2 border-gray-300'}`}>
+                        {isAdmin && !filterLevel && !setSearch && <span className="text-gray-400 cursor-grab active:cursor-grabbing text-lg">⠿</span>}
+                        <div className={`w-5 h-5 rounded flex items-center justify-center flex-shrink-0 ${isSelected ? 'bg-emerald-600' : 'border-2 border-gray-300'}`}>
                           {isSelected && <span className="text-white text-xs">✓</span>}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -557,7 +564,7 @@ function QuizPage() {
                           </button>
                           <button
                             onClick={(e) => { e.stopPropagation(); handleDeleteSet(s.id); }}
-                            className="text-gray-300 hover:text-red-400 transition-colors text-lg leading-none"
+                            className="text-gray-400 hover:text-red-500 transition-colors text-lg leading-none px-1"
                             aria-label={`Xóa bộ quiz ${s.name}`}
                           >
                             ×
@@ -639,7 +646,7 @@ function QuizPage() {
                 }
               }}
                 disabled={editSaveStatus === 'saving'}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${editSaveStatus === 'saved' ? 'bg-emerald-100 text-emerald-700' : 'bg-emerald-500 text-white hover:bg-emerald-600'}`}
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${editSaveStatus === 'saved' ? 'bg-emerald-100 text-emerald-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}
               >
                 {editSaveStatus === 'saving' ? '...' : editSaveStatus === 'saved' ? '✓ Đã lưu' : '💾 Lưu'}
               </button>
@@ -653,7 +660,7 @@ function QuizPage() {
             <label className="text-gray-600 text-sm">Số câu:</label>
             <input
               type="number"
-              value={questionCount}
+              value={Math.min(questionCount, poolSize)}
               onChange={(e) =>
                 setQuestionCount(Math.max(1, Math.min(poolSize, parseInt(e.target.value) || 1)))
               }
@@ -665,16 +672,16 @@ function QuizPage() {
             <button
               type="button"
               onClick={() => setQuestionCount(poolSize)}
-              className="text-xs px-2.5 py-1.5 rounded-lg font-medium bg-emerald-500 text-white hover:bg-emerald-600 transition-all"
+              className="text-xs px-2.5 py-1.5 rounded-lg font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-all"
             >
               Tất cả
             </button>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setQuizStyle('test')} className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${quizStyle === 'test' ? 'bg-emerald-500 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+            <button onClick={() => setQuizStyle('test')} className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${quizStyle === 'test' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
               📝 Trắc nghiệm
             </button>
-            <button onClick={() => setQuizStyle('instant')} className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${quizStyle === 'instant' ? 'bg-emerald-500 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+            <button onClick={() => setQuizStyle('instant')} className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${quizStyle === 'instant' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
               ⚡ Tức thì
             </button>
           </div>
@@ -691,7 +698,7 @@ function QuizPage() {
             <button
               onClick={startImportQuiz}
               disabled={!isReadyPaste}
-              className={`bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-all ${!isReadyPaste ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
+              className={`bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-all ${!isReadyPaste ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
             >
               Bắt đầu →
             </button>
@@ -699,7 +706,7 @@ function QuizPage() {
             <button
               onClick={startFromSavedSets}
               disabled={!isReadySaved}
-              className={`bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-all ${!isReadySaved ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
+              className={`bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-all ${!isReadySaved ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'}`}
             >
               Bắt đầu →
             </button>
@@ -741,7 +748,7 @@ function QuizPage() {
             <span className="text-emerald-500">{answeredCount}/{questions.length} đã chọn</span>
           </div>
           <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300 rounded-full" style={{ width: `${((answeredCount) / questions.length) * 100}%` }} />
+            <div className="h-full bg-gradient-to-r from-emerald-600 to-teal-600 transition-all duration-300 rounded-full" style={{ width: `${((answeredCount) / questions.length) * 100}%` }} />
           </div>
         </div>
 
@@ -761,7 +768,7 @@ function QuizPage() {
                   }}
                   className={`font-semibold py-4 px-4 rounded-xl transition-all text-sm shadow-sm ${
                     isSelected
-                      ? 'bg-emerald-500 text-white border-2 border-emerald-500'
+                      ? 'bg-emerald-600 text-white border-2 border-emerald-600'
                       : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-emerald-300 hover:bg-emerald-50'
                   }`}
                 >
@@ -782,7 +789,7 @@ function QuizPage() {
                 onClick={() => setCurrent(i)}
                 className={`w-7 h-7 md:w-6 md:h-6 rounded-full text-[10px] font-bold transition-all ${
                   i === current
-                    ? 'bg-emerald-500 text-white scale-110'
+                    ? 'bg-emerald-600 text-white scale-110'
                     : selectedAnswers[i] !== -1
                       ? 'bg-emerald-100 text-emerald-600'
                       : 'bg-gray-100 text-gray-400'
@@ -808,7 +815,7 @@ function QuizPage() {
                 className={`px-6 py-3 rounded-xl font-bold transition-all ${
                   answeredCount < questions.length
                     ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-emerald-400 to-teal-500 text-white shadow-lg hover:scale-105'
+                    : 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg hover:scale-105'
                 }`}
               >
                 📝 Nộp bài
@@ -837,7 +844,7 @@ function QuizPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 pb-24">
         <h1 className="text-3xl font-bold text-gray-800">🎉 Kết quả</h1>
-        <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500">{pct}%</div>
+        <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600">{pct}%</div>
         <p className="text-gray-600 text-xl">
           ✅ {correct} / {total} đúng
           {wrong > 0 && <span className="text-red-400 ml-2">❌ {wrong} sai</span>}
@@ -926,7 +933,7 @@ function QuizPage() {
           <span className="font-medium text-emerald-500">✓ {score}</span>
         </div>
         <div className="w-full max-w-lg h-2 bg-gray-200 rounded-full overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300 rounded-full" style={{ width: `${((current + 1) / questions.length) * 100}%` }} />
+          <div className="h-full bg-gradient-to-r from-emerald-600 to-teal-600 transition-all duration-300 rounded-full" style={{ width: `${((current + 1) / questions.length) * 100}%` }} />
         </div>
         <div className="flex flex-col items-center gap-6 w-full max-w-lg">
           <div className="text-4xl font-bold text-gray-800 min-h-[3rem] flex items-center">{q.question}</div>
@@ -971,7 +978,7 @@ function QuizPage() {
               setCurrent((c) => c + 1);
             }
           }}
-            className="px-8 py-3 rounded-xl font-bold bg-gradient-to-r from-emerald-400 to-teal-500 text-white shadow-lg hover:scale-105 transition-all"
+            className="px-8 py-3 rounded-xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg hover:scale-105 transition-all"
           >
             {isLast ? '📊 Xem kết quả' : 'Tiếp →'}
           </button>
@@ -991,7 +998,7 @@ function QuizPage() {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 pb-24">
           <h1 className="text-3xl font-bold text-gray-800">🎉 Kết quả</h1>
-          <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500">{pct}%</div>
+          <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600">{pct}%</div>
           <p className="text-gray-600 text-xl">
             ✅ {correct} / {total} đúng
             {wrong > 0 && <span className="text-red-400 ml-2">❌ {wrong} sai</span>}
@@ -1041,12 +1048,12 @@ function QuizPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4">
         <h1 className="text-4xl font-bold text-gray-800">🎉 Kết quả</h1>
-        <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500">{pct}%</div>
+        <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600">{pct}%</div>
         <p className="text-gray-600 text-xl">{score} / {questions.length} đúng</p>
         <div className="flex gap-4 mt-4">
           <button
             onClick={() => mode === 'Import' ? setShowImportConfig(true) : startQuiz(mode)}
-            className="bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold py-3 px-6 rounded-xl shadow"
+            className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold py-3 px-6 rounded-xl shadow"
           >
             Thử lại
           </button>

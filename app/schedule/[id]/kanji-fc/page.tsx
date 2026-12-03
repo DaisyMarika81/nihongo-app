@@ -1149,12 +1149,9 @@ export default function SessionKanjiPage() {
 
       {/* Card — large on desktop like before */}
       <div
-        className="w-full relative mb-4"
+        className="w-full relative mb-4 h-[clamp(300px,48dvh,560px)] min-h-[clamp(300px,48dvh,560px)] md:h-[min(62vh,560px)] md:min-h-[min(62vh,560px)]"
         style={{
           perspective: '1400px',
-          /* mobile ~48vh, desktop up to ~62vh / 560px */
-          minHeight: 'min(62vh, 560px)',
-          height: 'min(62vh, 560px)',
         }}
       >
         <div

@@ -84,8 +84,8 @@ const particlePattern = 'に|を|が|は|で|へ|と|から|まで|より|の|�
 
 function highlightFormula(text: string): string {
   const withParts = text
-    .replace(new RegExp(`(V|N|A|Adj)(（[^）]*）)?`, 'g'), '<span style="color:#7C3AED;font-weight:600">$&</span>')
-    .replace(new RegExp(`(${particlePattern})`, 'g'), '<span style="color:#333;font-weight:500">$1</span>')
+    .replace(new RegExp(`(V|N|A|Adj)(（[^）]*）)?`, 'g'), '<span style="color:var(--ink-violet);font-weight:600">$&</span>')
+    .replace(new RegExp(`(${particlePattern})`, 'g'), '<span style="color:var(--ink);font-weight:500">$1</span>')
     .replace(/(～|…)/g, '<span style="color:#F59E0B;font-weight:700">$&</span>');
   return withParts;
 }
@@ -155,12 +155,12 @@ export default function GrammarReferencePage() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white border-b border-gray-200 px-4 py-3">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <span className="text-lg">📖</span>
-            <h1 className="text-base font-bold text-gray-800">Sổ tay ngữ pháp</h1>
+            <h1 className="text-base font-bold text-gray-800 whitespace-nowrap">Sổ tay ngữ pháp</h1>
           </div>
-          <div className="relative max-w-xs w-full">
+          <div className="relative max-w-xs w-full min-w-0">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">🔍</span>
             <input
               value={search}
@@ -201,7 +201,7 @@ export default function GrammarReferencePage() {
         </aside>
 
         {/* Main content */}
-        <main className="flex-1 p-4 md:p-6 space-y-8 max-w-full overflow-hidden">
+        <div className="flex-1 p-4 md:p-6 space-y-8 max-w-full overflow-hidden">
           {visibleCats.length === 0 && (
             <div className="text-center py-20">
               <p className="text-4xl mb-3">🔍</p>
@@ -227,15 +227,15 @@ export default function GrammarReferencePage() {
                   <div className="mb-6 space-y-4">
                     {/* Warning box for special ichidan verbs */}
                     {cat.id === 'the-nai' && (
-                      <div style={{ background: '#FFF7ED', borderLeft: '4px solid #F59E0B' }} className="rounded-r-xl px-4 py-3">
+                      <div style={{ background: 'var(--tint-orange)', borderLeft: '4px solid #F59E0B' }} className="rounded-r-xl px-4 py-3">
                         <div className="flex items-center gap-2 mb-2">
                           <span>⚠️</span>
-                          <span className="text-sm font-bold" style={{ color: '#333' }}>Nhóm 2 đặc biệt</span>
+                          <span className="text-sm font-bold" style={{ color: 'var(--ink)' }}>Nhóm 2 đặc biệt</span>
                         </div>
-                        <p className="text-xs mb-2" style={{ color: '#555' }}>Các từ sau âm cuối thuộc hàng い nhưng là Nhóm 2:</p>
+                        <p className="text-xs mb-2" style={{ color: 'var(--ink-soft)' }}>Các từ sau âm cuối thuộc hàng い nhưng là Nhóm 2:</p>
                         <div className="flex flex-wrap gap-1.5">
                           {rules.ichidanSpecials.map(s => (
-                            <span key={s.dict} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: '#FEF3C7', color: '#92400E' }}>
+                            <span key={s.dict} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: 'var(--tint-amber)', color: 'var(--ink-amber)' }}>
                               <span className="font-bold">{s.dict}</span>
                               <span className="opacity-60">({s.masu})</span>
                               <span className="opacity-50">—</span>
@@ -253,9 +253,9 @@ export default function GrammarReferencePage() {
                         { label: 'Nhóm 2 (一段)', content: rules.group2 },
                         { label: 'Nhóm 3 (不規則)', content: rules.group3 },
                       ].map(col => (
-                        <div key={col.label} className="rounded-xl p-3" style={{ background: '#F8F7FF', border: '1px solid #EDE9FE' }}>
+                        <div key={col.label} className="rounded-xl p-3" style={{ background: 'var(--tint-indigo)', border: '1px solid var(--line-indigo)' }}>
                           <div className="text-xs font-bold text-indigo-600 mb-2">{col.label}</div>
-                          <div className="text-xs leading-relaxed whitespace-pre-line" style={{ color: '#444' }}>{col.content}</div>
+                          <div className="text-xs leading-relaxed whitespace-pre-line" style={{ color: 'var(--ink-soft)' }}>{col.content}</div>
                         </div>
                       ))}
                     </div>
@@ -264,12 +264,12 @@ export default function GrammarReferencePage() {
                     {rules.exceptions.length > 0 && (
                       <div className="space-y-2">
                         {rules.exceptions.map((ex, i) => (
-                          <div key={i} className="flex items-start gap-2 text-xs p-3 rounded-xl" style={{ background: '#FEF2F2', border: '1px solid #FECACA' }}>
+                          <div key={i} className="flex items-start gap-2 text-xs p-3 rounded-xl" style={{ background: 'var(--tint-red)', border: '1px solid var(--line-red)' }}>
                             <span className="text-red-500 shrink-0 font-bold">!</span>
                             <div>
                               <span className="font-bold text-red-700">{ex.verb}</span>
                               <span className="text-red-600"> → </span>
-                              <span className="font-bold" style={{ color: '#7C3AED' }}>{ex.correct}</span>
+                              <span className="font-bold" style={{ color: 'var(--ink-violet)' }}>{ex.correct}</span>
                               {ex.wrong && <><span className="text-red-400"> (không phải </span><span className="line-through text-red-300">{ex.wrong}</span><span className="text-red-400">)</span></>}
                               <div className="text-red-700 mt-0.5">{ex.note}</div>
                             </div>
@@ -296,7 +296,10 @@ export default function GrammarReferencePage() {
                           <div className="flex items-start gap-2">
                             <button
                               onClick={() => setChecked({ ...checked, [g.id]: !isChecked })}
-                              className={`mt-0.5 w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${
+                              role="checkbox"
+                              aria-checked={isChecked}
+                              aria-label="Đánh dấu đã học"
+                              className={`mt-0.5 w-5 h-5 rounded border-2 shrink-0 flex items-center justify-center transition-colors ${
                                 isChecked ? 'bg-green-500 border-green-500' : 'border-gray-300 hover:border-indigo-400'
                               }`}
                             >
@@ -324,7 +327,7 @@ export default function GrammarReferencePage() {
                           {isExpanded && (
                             <div className="mt-3 pt-3 border-t border-gray-100 space-y-1.5">
                               <div className="flex items-start gap-1.5">
-                                <button onClick={() => speak(g.example)} className="text-[11px] mt-0.5 shrink-0">🔊</button>
+                                <button onClick={() => speak(g.example)} aria-label="Phát âm ví dụ" className="text-[11px] mt-0.5 shrink-0">🔊</button>
                                 <span className="text-[13px] text-gray-800">{g.example}</span>
                               </div>
                               <div className="text-[12px] text-gray-500 italic">{g.exampleMeaning}</div>
@@ -340,7 +343,7 @@ export default function GrammarReferencePage() {
           })}
 
           <div className="h-12" />
-        </main>
+        </div>
       </div>
     </div>
   );

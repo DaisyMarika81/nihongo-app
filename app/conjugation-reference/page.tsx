@@ -283,12 +283,12 @@ export default function ConjugationReferencePage() {
     <div className="min-h-screen bg-gray-50 pb-24">
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white border-b border-gray-200 px-4 py-3">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <span className="text-lg">🔄</span>
-            <h1 className="text-lg font-bold text-gray-800">Bảng chia động từ</h1>
+            <h1 className="text-lg font-bold text-gray-800 whitespace-nowrap">Chia động từ</h1>
           </div>
-          <div className="relative max-w-48 w-full">
+          <div className="relative max-w-48 w-full min-w-0">
             <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-gray-400">🔍</span>
             <input
               value={search}
@@ -316,15 +316,15 @@ export default function ConjugationReferencePage() {
 
       {/* Persistent special ichidan warning */}
       <div className="max-w-5xl mx-auto px-4 mt-4">
-        <div style={{ background: '#FFF7ED', borderLeft: '4px solid #F59E0B' }} className="rounded-r-xl px-4 py-3">
+        <div style={{ background: 'var(--tint-orange)', borderLeft: '4px solid #F59E0B' }} className="rounded-r-xl px-4 py-3">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-sm">⚠️</span>
-            <span className="text-sm font-bold" style={{ color: '#333' }}>Nhóm 2 đặc biệt</span>
+            <span className="text-sm font-bold" style={{ color: 'var(--ink)' }}>Nhóm 2 đặc biệt</span>
           </div>
-          <p className="text-sm" style={{ color: '#555' }}>Các từ sau có âm cuối thuộc hàng い nhưng là Nhóm 2 (一段動詞).</p>
+          <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>Các từ sau có âm cuối thuộc hàng い nhưng là Nhóm 2 (一段動詞).</p>
           <div className="flex flex-wrap gap-1.5 mt-2">
             {ichidanSpecials.map(s => (
-              <span key={s.verb} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm font-medium" style={{ background: '#FEF3C7', color: '#92400E' }}>
+              <span key={s.verb} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-sm font-medium" style={{ background: 'var(--tint-amber)', color: 'var(--ink-amber)' }}>
                 <span className="font-bold">{s.dict}</span>
                 <span className="opacity-60">({s.verb})</span>
                 <span className="opacity-50">—</span>
@@ -337,13 +337,13 @@ export default function ConjugationReferencePage() {
 
       {/* Mnemonic for special ichidan */}
       <div className="max-w-5xl mx-auto px-4 mt-3">
-        <button onClick={() => setShowMnemonic(!showMnemonic)} className="w-full flex items-center justify-between text-sm font-medium px-4 py-2 rounded-xl border border-gray-200 bg-white hover:border-emerald-300 transition-all" style={{ color: '#333' }}>
+        <button onClick={() => setShowMnemonic(!showMnemonic)} className="w-full flex items-center justify-between text-sm font-medium px-4 py-2 rounded-xl border border-gray-200 bg-white hover:border-emerald-300 transition-all" style={{ color: 'var(--ink)' }}>
           <span>🧠 Ghi nhớ Nhóm 2 đặc biệt</span>
           <span className="text-gray-400 text-sm">{showMnemonic ? '▲' : '▼'}</span>
         </button>
         {showMnemonic && (
-        <div style={{ background: '#F0FDF4', borderLeft: '4px solid #22C55E' }} className="rounded-r-xl px-4 py-3 mt-1">
-          <p className="text-sm leading-relaxed" style={{ color: '#555' }}>
+        <div style={{ background: 'var(--tint-green)', borderLeft: '4px solid #22C55E' }} className="rounded-r-xl px-4 py-3 mt-1">
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--ink-soft)' }}>
             Sáng <span className="font-bold text-emerald-700">THỨC DẬY</span> (おきる), thấy mình vẫn đang <span className="font-bold text-emerald-700">Ở nhà</span> (いる).
             Đi <span className="font-bold text-emerald-700">TẮM</span> (あびる) một cái cho tỉnh táo, rồi <span className="font-bold text-emerald-700">MẶC</span> quần áo (きる).
             <span className="font-bold text-emerald-700">MƯỢN</span> sách (かりる) đem ra <span className="font-bold text-emerald-700">TRA CỨU</span> (しらべる), <span className="font-bold text-emerald-700">NHÌN</span> một lúc (みる) là đã <span className="font-bold text-emerald-700">CÓ THỂ</span> (できる) hiểu bài.
@@ -365,16 +365,16 @@ export default function ConjugationReferencePage() {
                 { label: 'Nhóm 2 (一段)', content: form.group2 },
                 { label: 'Nhóm 3 (不規則)', content: form.group3 },
               ].map(col => (
-                <div key={col.label} className="rounded-xl p-3" style={{ background: '#F8F7FF', border: '1px solid #EDE9FE' }}>
+                <div key={col.label} className="rounded-xl p-3" style={{ background: 'var(--tint-indigo)', border: '1px solid var(--line-indigo)' }}>
                   <div className="text-sm font-bold text-indigo-600 mb-2">{col.label}</div>
-                  <div className="text-base leading-relaxed" style={{ color: '#444' }}>{col.content.split('\n').map((line, i) => <div key={i}>{renderRuby(line)}</div>)}</div>
+                  <div className="text-base leading-relaxed" style={{ color: 'var(--ink-soft)' }}>{col.content.split('\n').map((line, i) => <div key={i}>{renderRuby(line)}</div>)}</div>
                 </div>
               ))}
             </div>
 
             {/* Tip */}
             {form.tip && (
-              <div className="mt-4 flex items-start gap-2 text-base p-3 rounded-xl" style={{ background: '#FFF7ED', color: '#92400E' }}>
+              <div className="mt-4 flex items-start gap-2 text-base p-3 rounded-xl" style={{ background: 'var(--tint-orange)', color: 'var(--ink-amber)' }}>
                 <span>💡</span>
                 <span>{form.tip}</span>
               </div>
@@ -387,12 +387,12 @@ export default function ConjugationReferencePage() {
               <div className="text-sm font-bold text-red-500 mb-3">🚨 NGOẠI LỆ QUAN TRỌNG</div>
               <div className="space-y-2">
                 {form.exceptions.map((ex, i) => (
-                  <div key={i} className="flex items-start gap-2 text-sm p-3 rounded-xl" style={{ background: '#FEF2F2', border: '1px solid #FECACA' }}>
+                  <div key={i} className="flex items-start gap-2 text-sm p-3 rounded-xl" style={{ background: 'var(--tint-red)', border: '1px solid var(--line-red)' }}>
                     <span className="text-red-500 shrink-0 font-bold">!</span>
                     <div>
                       <span className="font-bold text-red-700">{renderRuby(ex.verb)}</span>
                       <span className="text-red-600"> → </span>
-                      <span className="font-bold" style={{ color: '#7C3AED' }}>{renderRuby(ex.correct)}</span>
+                      <span className="font-bold" style={{ color: 'var(--ink-violet)' }}>{renderRuby(ex.correct)}</span>
                       {ex.wrong && <><span className="text-red-400"> (không phải </span><span className="line-through text-red-300">{renderRuby(ex.wrong)}</span><span className="text-red-400">)</span></>}
                       <div className="text-red-700 mt-0.5">{ex.note}</div>
                     </div>
@@ -427,10 +427,10 @@ export default function ConjugationReferencePage() {
                   <tbody>
                     {form.examples.map((ex, i) => (
                       <tr key={i} className="border-b border-gray-50 hover:bg-gray-50/50">
-                        <td className="py-2 pr-3 font-medium whitespace-nowrap" style={{ color: '#333' }}>{ex.label}</td>
-                        <td className="py-2 px-3 text-base font-mono" style={{ color: '#7C3AED' }}>{ex.g1 ? renderRuby(ex.g1) : '—'}</td>
-                        <td className="py-2 px-3 text-base font-mono" style={{ color: '#7C3AED' }}>{ex.g2 ? renderRuby(ex.g2) : '—'}</td>
-                        <td className="py-2 px-3 text-base font-mono" style={{ color: '#7C3AED' }}>{ex.g3 ? renderRuby(ex.g3) : '—'}</td>
+                        <td className="py-2 pr-3 font-medium whitespace-nowrap" style={{ color: 'var(--ink)' }}>{ex.label}</td>
+                        <td className="py-2 px-3 text-base font-mono" style={{ color: 'var(--ink-violet)' }}>{ex.g1 ? renderRuby(ex.g1) : '—'}</td>
+                        <td className="py-2 px-3 text-base font-mono" style={{ color: 'var(--ink-violet)' }}>{ex.g2 ? renderRuby(ex.g2) : '—'}</td>
+                        <td className="py-2 px-3 text-base font-mono" style={{ color: 'var(--ink-violet)' }}>{ex.g3 ? renderRuby(ex.g3) : '—'}</td>
                         <td className="py-2 pl-3 text-gray-500">{ex.note || ''}</td>
                       </tr>
                     ))}
@@ -447,9 +447,9 @@ export default function ConjugationReferencePage() {
               {searchResults.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {searchResults.map(v => (
-                    <div key={v.dict} className="text-sm p-3 rounded-xl flex items-center justify-between" style={{ background: '#F8F7FF', border: '1px solid #EDE9FE' }}>
+                    <div key={v.dict} className="text-sm p-3 rounded-xl flex items-center justify-between" style={{ background: 'var(--tint-indigo)', border: '1px solid var(--line-indigo)' }}>
                       <div className="flex items-center gap-3">
-                        <span className="text-lg font-bold font-mono" style={{ color: '#7C3AED' }}>{v.dict}</span>
+                        <span className="text-lg font-bold font-mono" style={{ color: 'var(--ink-violet)' }}>{v.dict}</span>
                         <div className="text-gray-500">
                           <div className="font-medium">{v.masu}</div>
                           <div className="italic" style={{ color: '#9CA3AF' }}>{v.romaji}</div>
@@ -469,7 +469,7 @@ export default function ConjugationReferencePage() {
               ) : filteredSpecials.length > 0 ? (
                 <div className="space-y-1.5">
                   {filteredSpecials.map(s => (
-                    <div key={s.verb} className="text-sm p-2 rounded-lg bg-gray-50 flex items-center gap-2" style={{ color: '#333' }}>
+                    <div key={s.verb} className="text-sm p-2 rounded-lg bg-gray-50 flex items-center gap-2" style={{ color: 'var(--ink)' }}>
                       <span className="font-bold font-mono">{s.dict}</span>
                       <span className="text-gray-400">({s.verb})</span>
                       <span className="text-gray-500">— {s.meaning}</span>

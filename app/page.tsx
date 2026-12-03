@@ -75,7 +75,7 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen p-4 pb-24 max-w-md mx-auto space-y-5">
+    <div className="min-h-screen p-4 pb-24 max-w-md mx-auto space-y-5">
       <HomeHeader
         streak={streak}
         currentSession={currentSession}
@@ -115,33 +115,21 @@ export default function Home() {
       )}
 
       {!restrictUser && (
-        <div className="flex gap-3">
-          <Link
-            href="/grammar-reference"
-            className="flex-1 text-center text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 py-2 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800"
-          >
-            📖 Ngữ pháp
-          </Link>
-          <Link
-            href="/conjugation-reference"
-            className="flex-1 text-center text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 py-2 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800"
-          >
-            🔄 Chia ĐT
-          </Link>
+        <div className="grid grid-cols-2 gap-3">
           <Link
             href="/tips"
-            className="flex-1 text-center text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 py-2 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800"
+            className="flex-1 text-center text-xs text-gray-500 md:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 py-3 md:py-2 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800"
           >
             💡 Mẹo
           </Link>
           <Link
             href="/more"
-            className="flex-1 text-center text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 py-2 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800"
+            className="flex-1 text-center text-xs text-gray-500 md:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 py-3 md:py-2 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800"
           >
             📎 Thêm
           </Link>
         </div>
       )}
-    </main>
+    </div>
   );
 }

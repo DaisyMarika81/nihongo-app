@@ -1,31 +1,48 @@
 'use client';
 
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { IMPORT_EXAMPLE, ImportedFlashcardType, loadImportedFlashcards } from '@/lib/imported-flashcards';
-import { createSession, FlashcardSession, importCardsIntoSession, loadSessions, removeCardsFromSession } from '@/lib/flashcard-sessions';
+import { IMPORT_EXAMPLE, ImportedFlashcardType } from '@/lib/imported-flashcards';
+import { createSession, FlashcardSession, importCardsIntoSession, loadSessions, removeCardsFromSession, subscribeToSessions } from '@/lib/flashcard-sessions';
 
 export default function ImportFlashcardsPage() {
   const [type, setType] = useState<ImportedFlashcardType>('kanji');
   const [json, setJson] = useState(IMPORT_EXAMPLE);
-  const [sessions, setSessions] = useState<FlashcardSession[]>(() => loadSessions());
-  const [sessionId, setSessionId] = useState(() => loadSessions()[0]?.id || '');
+  const [sessions, setSessions] = useState<FlashcardSession[]>([]);
+  const [sessionId, setSessionId] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  function refresh() { const loaded = loadSessions(); setSessions(loaded); if (!loaded.some((item) => item.id === sessionId)) setSessionId(loaded[0]?.id || ''); }
-
-  function addSession() {
-    const created = createSession();
-    refresh(); setSessionId(created.id); setMessage(`Đã tạo ${created.name}. JSON tiếp theo sẽ được import vào session này.`); setError('');
+  async function refresh() {
+    try {
+      setError('');
+      const loaded = await loadSessions(true);
+      setSessions(loaded);
+      setSessionId((current) => loaded.some((item) => item.id === current) ? current : loaded[0]?.id || '');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Không tải được sessions.');
+    }
   }
 
-  function importCards() {
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void refresh(); }, 0);
+    const unsubscribe = subscribeToSessions(() => { void refresh(); });
+    return () => { window.clearTimeout(timer); unsubscribe(); };
+  }, []);
+
+  async function addSession() {
+    try {
+      const created = await createSession();
+      await refresh(); setSessionId(created.id); setMessage(`Đã tạo ${created.name}. JSON tiếp theo sẽ được import vào session này.`); setError('');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không tạo được session.'); }
+  }
+
+  async function importCards() {
     setError(''); setMessage('');
     try {
       if (!sessionId) throw new Error('Hãy tạo hoặc chọn một session trước.');
-      const result = importCardsIntoSession(json, type, sessionId);
-      refresh();
+      const result = await importCardsIntoSession(json, type, sessionId);
+      await refresh();
       setMessage(`Đã thêm ${result.fresh.length} thẻ vào ${sessions.find((item) => item.id === sessionId)?.name || 'session'}${result.fresh.length !== result.incoming.length ? ` (bỏ qua ${result.incoming.length - result.fresh.length} thẻ trùng)` : ''}.`);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không thể import JSON.'); }
   }
@@ -36,15 +53,18 @@ export default function ImportFlashcardsPage() {
     setJson(await file.text()); setMessage(`Đã đọc ${file.name}. Bấm “Import vào session” để lưu.`); setError('');
   }
 
-  function clearType() {
+  async function clearType() {
     if (!sessionId) return;
-    removeCardsFromSession(sessionId, type); refresh(); setMessage(`Đã xoá toàn bộ thẻ ${type === 'kanji' ? 'Kanji' : 'từ vựng'} trong session.`);
+    try {
+      await removeCardsFromSession(sessionId, type); await refresh();
+      setMessage(`Đã xoá toàn bộ thẻ ${type === 'kanji' ? 'Kanji' : 'từ vựng'} trong session.`); setError('');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không xoá được flashcard.'); }
   }
 
   const active = sessions.find((item) => item.id === sessionId);
   const cards = active?.cards || [];
   return (
-    <main className="min-h-screen p-4 pb-24 max-w-2xl mx-auto space-y-5">
+    <div className="min-h-screen p-4 pb-24 max-w-2xl mx-auto space-y-5">
       <Link href="/n3-flashcard" className="text-sm text-gray-400 hover:text-gray-600">← Quay lại luyện flashcard</Link>
       <div><h1 className="text-2xl font-bold text-gray-800">📥 Import Kanji vào session</h1><p className="text-sm text-gray-500 mt-1">Mỗi session là một bộ flashcard riêng. Bấm dấu <b>+</b> để tạo session mới, sau đó import JSON vào session đang chọn.</p></div>
 
@@ -64,6 +84,6 @@ export default function ImportFlashcardsPage() {
 
       <section className="rounded-2xl bg-indigo-50 p-4 text-sm text-indigo-900"><p className="font-semibold mb-2">Mẫu JSON</p><pre className="overflow-auto text-xs">{IMPORT_EXAMPLE}</pre><p className="mt-3">Đang xem: <b>{active?.name || 'chưa chọn session'}</b> — {cards.length} thẻ. <Link href="/n3-flashcard" className="font-semibold underline">Mở luyện flashcard</Link></p></section>
       <section className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm space-y-2"><h2 className="font-semibold text-gray-700">Thẻ trong {active?.name || 'session'} ({cards.length})</h2>{cards.length === 0 ? <p className="text-sm text-gray-400">Chưa có thẻ nào.</p> : cards.map((card) => <div key={card.id} className="flex items-center gap-3 rounded-xl border border-gray-100 p-3"><span className="text-xl font-bold text-gray-800">{card.kanji}</span><span className="text-sm text-gray-500">{card.hiragana}</span><span className="text-sm text-gray-700 truncate">{card.meaning}</span></div>)}</section>
-    </main>
+    </div>
   );
 }

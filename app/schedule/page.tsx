@@ -153,7 +153,7 @@ export default function SchedulePage() {
               <span className="text-gray-300 mx-1.5">·</span>
               Có bài: {withContentCount}
             </span>
-            <span className="font-bold" style={{ color: '#22C55E' }}>
+            <span className="font-bold" style={{ color: '#16A34A' }}>
               {calendarPct}%
             </span>
           </div>
@@ -206,7 +206,7 @@ export default function SchedulePage() {
               key={f.key}
               type="button"
               onClick={() => setFilter(f.key)}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+              className={`px-3.5 py-2 md:px-3 md:py-1 rounded-lg text-xs font-medium transition-all ${
                 filter === f.key
                   ? 'bg-indigo-500 text-white shadow-sm'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -235,7 +235,7 @@ export default function SchedulePage() {
                   isToday
                     ? 'border-[rgba(108,99,255,0.5)] shadow-[0_0_24px_rgba(108,99,255,0.15)]'
                     : 'border-gray-200'
-                } ${isPast && !s.hasContent ? 'opacity-50' : isPast ? 'opacity-80' : ''}`}
+                } ${isPast && !s.hasContent ? 'opacity-70 md:opacity-50' : isPast ? 'opacity-80' : ''}`}
               >
                 {isToday && (
                   <div className="absolute left-0 top-0 bottom-0 w-1" style={{ background: '#6C63FF' }} />
@@ -251,9 +251,9 @@ export default function SchedulePage() {
                         isToday
                           ? { background: '#6C63FF' }
                           : isPast && s.hasContent
-                            ? { background: '#22C55E' }
+                            ? { background: '#16A34A' }
                             : isPast
-                              ? { background: '#9CA3AF' }
+                              ? { background: '#6B7280' }
                               : {}
                       }
                     >
@@ -277,7 +277,7 @@ export default function SchedulePage() {
                         {isPast && s.hasContent && (
                           <span
                             className="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
-                            style={{ background: 'rgba(34,197,94,0.1)', color: '#22C55E' }}
+                            style={{ background: 'rgba(34,197,94,0.1)', color: '#16A34A' }}
                           >
                             ✓ Có bài
                           </span>
@@ -300,7 +300,7 @@ export default function SchedulePage() {
                   </div>
                   <Link
                     href={`/schedule/${s.session}`}
-                    className={`text-[11px] font-medium shrink-0 ${
+                    className={`text-[13px] md:text-[11px] font-medium shrink-0 py-2 pl-2 md:p-0 ${
                       s.hasNote ? 'text-indigo-600' : 'text-indigo-400 hover:text-indigo-300'
                     }`}
                   >
@@ -309,11 +309,11 @@ export default function SchedulePage() {
                 </div>
 
                 {s.hasContent ? (
-                  <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pl-12">
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pl-0 md:pl-12">
                     {flashcard > 0 && (
                       <Link
                         href={`/schedule/${s.session}/flashcard`}
-                        className="text-[10px] px-2 py-1 rounded-md font-medium text-white bg-indigo-500"
+                        className="text-[13px] md:text-[10px] px-3 py-2 md:px-2 md:py-1 rounded-md font-medium text-white bg-indigo-500"
                       >
                         🃏 Flashcard ({flashcard})
                       </Link>
@@ -321,7 +321,7 @@ export default function SchedulePage() {
                     {grammar > 0 && (
                       <Link
                         href={`/schedule/${s.session}/grammar`}
-                        className="text-[10px] px-2 py-1 rounded-md font-medium text-white bg-violet-500"
+                        className="text-[13px] md:text-[10px] px-3 py-2 md:px-2 md:py-1 rounded-md font-medium text-white bg-violet-500"
                       >
                         📐 Ngữ pháp ({grammar})
                       </Link>
@@ -329,7 +329,7 @@ export default function SchedulePage() {
                     {kanji > 0 && (
                       <Link
                         href={`/schedule/${s.session}/kanji-fc`}
-                        className="text-[10px] px-2 py-1 rounded-md font-medium text-white bg-rose-500"
+                        className="text-[13px] md:text-[10px] px-3 py-2 md:px-2 md:py-1 rounded-md font-medium text-white bg-rose-500"
                       >
                         🈁 Kanji ({kanji})
                       </Link>
@@ -337,32 +337,32 @@ export default function SchedulePage() {
                     {isAdmin && (
                       <Link
                         href={`/upload?session=${s.session}`}
-                        className="text-[10px] px-1.5 py-1 text-gray-400 hover:text-gray-600"
+                        className="text-[16px] md:text-[10px] px-3 py-2 md:px-1.5 md:py-1 text-gray-400 hover:text-gray-600"
                       >
                         ➕
                       </Link>
                     )}
                     <Link
                       href={`/export?session=${s.session}`}
-                      className="text-[10px] px-1.5 py-1 text-gray-400 hover:text-gray-600"
+                      className="text-[16px] md:text-[10px] px-3 py-2 md:px-1.5 md:py-1 text-gray-400 hover:text-gray-600"
                     >
                       🖨️
                     </Link>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1.5 mt-2.5 pl-12">
-                    <span className="text-[10px] text-gray-400 mr-1">Chưa có bài</span>
+                  <div className="flex items-center gap-1.5 mt-2.5 pl-0 md:pl-12">
+                    <span className="text-[12px] md:text-[10px] text-gray-500 md:text-gray-400 mr-1">Chưa có bài</span>
                     {isAdmin && (
                       <Link
                         href={`/upload?session=${s.session}`}
-                        className="text-[10px] px-2 py-1 text-gray-400 hover:text-gray-600 bg-gray-100 rounded-md"
+                        className="text-[13px] md:text-[10px] px-3 py-2 md:px-2 md:py-1 text-gray-500 md:text-gray-400 hover:text-gray-600 bg-gray-100 rounded-md"
                       >
                         ➕ Thêm
                       </Link>
                     )}
                     <Link
                       href={`/export?session=${s.session}`}
-                      className="text-[10px] px-2 py-1 text-gray-400 hover:text-gray-600 bg-gray-100 rounded-md"
+                      className="text-[13px] md:text-[10px] px-3 py-2 md:px-2 md:py-1 text-gray-500 md:text-gray-400 hover:text-gray-600 bg-gray-100 rounded-md"
                     >
                       🖨️ In
                     </Link>
