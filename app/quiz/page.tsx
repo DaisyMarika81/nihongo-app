@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import QuizCard from '../components/QuizCard';
 import { getQuizSets, saveQuizSet, updateQuizSet, deleteQuizSet, reorderQuizSets, getQuizOrder, type QuizSet } from '../../lib/quiz-sets';
 import { useAuth } from '@/lib/auth';
+import { getQuizPrefs, saveQuizPrefs } from '@/lib/quiz-prefs';
 import { hiragana } from '../../data/hiragana';
 import { katakana } from '../../data/katakana';
 import { vocabLessons1to10 } from '../../data/vocabulary/lessons-1-10';
@@ -98,6 +99,7 @@ function stripMeaning(text: string): string {
 }
 
 const SHOW_VI_KEY = 'quiz-show-vi-meaning';
+const HIDDEN_LEVELS_KEY = 'quiz-hidden-levels';
 
 function MeaningToggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -138,7 +140,8 @@ export default function QuizPageWrapper() {
 }
 
 function QuizPage() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
+  const username = user?.username;
   const [mode, setMode] = useState<QuizMode | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [current, setCurrent] = useState(0);
@@ -169,7 +172,48 @@ function QuizPage() {
   function setShowViMeaning(v: boolean) {
     setShowViMeaningState(v);
     try { localStorage.setItem(SHOW_VI_KEY, v ? '1' : '0'); } catch {}
+    if (username) saveQuizPrefs(username, { showViMeaning: v }).catch(() => {});
   }
+
+  const [hiddenLevels, setHiddenLevelsState] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try { return JSON.parse(localStorage.getItem(HIDDEN_LEVELS_KEY) || '[]'); } catch { return []; }
+  });
+  function toggleHiddenLevel(level: string) {
+    const hiding = !hiddenLevels.includes(level);
+    const next = hiding ? [...hiddenLevels, level] : hiddenLevels.filter((l) => l !== level);
+    setHiddenLevelsState(next);
+    try { localStorage.setItem(HIDDEN_LEVELS_KEY, JSON.stringify(next)); } catch {}
+    if (username) saveQuizPrefs(username, { hiddenLevels: next }).catch(() => {});
+    if (hiding) {
+      if (filterLevel === level) setFilterLevel(null);
+      // Bỏ chọn các set thuộc level vừa ẩn
+      setSelectedSetIds((prev) => prev.filter((id) => {
+        const set = savedSets.find((x) => x.id === id);
+        return !set || extractLevel(set.name) !== level;
+      }));
+    }
+  }
+
+  // Cloud prefs (shared across browsers) override the local cache once loaded
+  useEffect(() => {
+    if (!username) return;
+    let cancelled = false;
+    getQuizPrefs(username)
+      .then((prefs) => {
+        if (cancelled) return;
+        if (Array.isArray(prefs.hiddenLevels)) {
+          setHiddenLevelsState(prefs.hiddenLevels);
+          try { localStorage.setItem(HIDDEN_LEVELS_KEY, JSON.stringify(prefs.hiddenLevels)); } catch {}
+        }
+        if (typeof prefs.showViMeaning === 'boolean') {
+          setShowViMeaningState(prefs.showViMeaning);
+          try { localStorage.setItem(SHOW_VI_KEY, prefs.showViMeaning ? '1' : '0'); } catch {}
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [username]);
 
   function extractLevel(name: string): string | null {
     const match = name.match(/-+\s*(N[1-5])\s*$/i);
@@ -186,7 +230,9 @@ function QuizPage() {
   })();
 
   const filteredSets = savedSets.filter((s) => {
-    if (filterLevel && extractLevel(s.name) !== filterLevel) return false;
+    const lvl = extractLevel(s.name);
+    if (lvl && hiddenLevels.includes(lvl)) return false;
+    if (filterLevel && lvl !== filterLevel) return false;
     if (setSearch.trim()) {
       const q = setSearch.trim().toLowerCase();
       if (!s.name.toLowerCase().includes(q)) return false;
@@ -492,7 +538,7 @@ function QuizPage() {
                     >
                       Tất cả
                     </button>
-                    {levels.map(([l, count]) => (
+                    {levels.filter(([l]) => !hiddenLevels.includes(l)).map(([l, count]) => (
                       <button
                         key={l}
                         onClick={() => setFilterLevel(l)}
@@ -503,6 +549,23 @@ function QuizPage() {
                         {l} ({count})
                       </button>
                     ))}
+                    <span className="w-px bg-gray-200 mx-1" aria-hidden />
+                    {levels.map(([l]) => {
+                      const hidden = hiddenLevels.includes(l);
+                      return (
+                        <button
+                          key={`hide-${l}`}
+                          type="button"
+                          onClick={() => toggleHiddenLevel(l)}
+                          aria-pressed={hidden}
+                          className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+                            hidden ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                          }`}
+                        >
+                          {hidden ? `👁 Hiện ${l}` : `🙈 Ẩn ${l}`}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
 
