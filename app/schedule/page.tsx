@@ -35,7 +35,7 @@ export default function SchedulePage() {
   const [noteSessions, setNoteSessions] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [filter, setFilter] = useState<ContentFilter>('all');
+  const [filter, setFilter] = useState<ContentFilter>('has');
   const [todayVN, setTodayVN] = useState(() => vnTodayISO());
   const todayRef = useRef<HTMLDivElement | null>(null);
   const didScroll = useRef(false);
